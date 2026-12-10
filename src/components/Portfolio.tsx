@@ -58,6 +58,81 @@ export function Portfolio() {
     );
   }, [reduced]);
 
+  // Scroll past the end of a panel (wheel or swipe) to move to the next one; past the top to go back.
+  useEffect(() => {
+    const order = PANELS.map((p) => p.id);
+    let acc = 0;
+    let lockUntil = 0;
+
+    const atEdge = (dir: number) => {
+      const p = refs.current[activeRef.current];
+      if (!p) return false;
+      return dir > 0 ? p.scrollTop + p.clientHeight >= p.scrollHeight - 2 : p.scrollTop <= 0;
+    };
+    // True when the pointer is over a scrollable area inside the panel (project list, terminal output).
+    // Scrolling there is never a page change, even once that area hits its end.
+    const insideScroller = (start: EventTarget | null) => {
+      let el = start as HTMLElement | null;
+      const p = refs.current[activeRef.current];
+      while (el && el !== p) {
+        const oy = getComputedStyle(el).overflowY;
+        const ox = getComputedStyle(el).overflowX;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true;
+        if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
+        el = el.parentElement;
+      }
+      return false;
+    };
+    const step = (dir: number) => {
+      const i = order.indexOf(activeRef.current) + dir;
+      if (i < 0 || i >= order.length) return;
+      lockUntil = performance.now() + 1000;
+      acc = 0;
+      go(order[i]);
+    };
+
+    // One scroll gesture = wheel events less than 150ms apart. A gesture only counts if it STARTED at the
+    // panel edge, so scrolling down to the end and carrying on in the same flick stays on this page.
+    let lastWheel = 0;
+    let gestureOk = false;
+    const onWheel = (e: WheelEvent) => {
+      if (document.querySelector('dialog[open]')) return;
+      const now = performance.now();
+      const dir = Math.sign(e.deltaY);
+      const newGesture = now - lastWheel > 150 || Math.sign(acc) !== dir;
+      lastWheel = now;
+      if (!dir) return;
+      if (newGesture) { acc = 0; gestureOk = atEdge(dir) && !insideScroller(e.target); }
+      if (!gestureOk || now < lockUntil) return;
+      acc += e.deltaY;
+      if (Math.abs(acc) > 90) step(dir);
+    };
+
+    let y0 = 0;
+    let startTarget: EventTarget | null = null;
+    let edgeAtStart = { up: false, down: false };
+    const onStart = (e: TouchEvent) => {
+      y0 = e.touches[0].clientY; startTarget = e.target;
+      edgeAtStart = { up: atEdge(-1), down: atEdge(1) };
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (document.querySelector('dialog[open]') || performance.now() < lockUntil) return;
+      const dy = y0 - e.changedTouches[0].clientY;
+      const dir = Math.sign(dy);
+      if (Math.abs(dy) < 70 || insideScroller(startTarget) || !(dir > 0 ? edgeAtStart.down : edgeAtStart.up)) return;
+      step(dir);
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchend', onEnd);
+    };
+  }, [go]);
+
   const openContact = useCallback(() => setContactOpen(true), []);
 
   const panel = (id: PanelId, className: string, children: React.ReactNode) => {
@@ -75,7 +150,7 @@ export function Portfolio() {
 
   return (
     <>
-      <NeuralCanvas />
+      <NeuralCanvas glow={active === 'home' ? 1 : 0.35} />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); refs.current[activeRef.current]?.focus(); }}>Skip to content</a>
 
       <nav className="tabs" aria-label="Sections">
@@ -94,7 +169,7 @@ export function Portfolio() {
         {panel('home', 'panel--home', <HomePanel go={go} openContact={openContact} />)}
         {panel('projects', '', <ProjectsPanel />)}
         {panel('experience', '', <ExperiencePanel />)}
-        {panel('about', '', <AboutPanel go={go} />)}
+        {panel('about', '', <AboutPanel go={go} active={active === 'about'} />)}
       </main>
 
       <div className={`curtain${curtain.on ? ' on' : ''}`} aria-hidden="true"><span>{curtain.text}</span></div>

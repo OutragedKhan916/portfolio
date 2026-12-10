@@ -2,9 +2,10 @@
 
 import { site } from '../data/site';
 import type { PanelId } from './panels';
+import { CharacterStage } from './CharacterStage';
 
-export function AboutPanel({ go }: { go: (id: PanelId) => void }) {
-  const { about, skills, education, recognition } = site;
+export function AboutPanel({ go, active }: { go: (id: PanelId) => void; active: boolean }) {
+  const { about, skills, recognition } = site;
   return (
     <div className="container">
       <h2 className="section-heading">03 / About, skills and education</h2>
@@ -16,58 +17,64 @@ export function AboutPanel({ go }: { go: (id: PanelId) => void }) {
           <a className="btn btn--primary" href="#projects" onClick={(e) => { e.preventDefault(); go('projects'); }}>View selected projects <span aria-hidden="true">→</span></a>
         </div>
 
-        <div className="about-stats">
-          <div className="console surface-graphene" role="group" aria-label="Quick facts">
-            <p className="console__head mono meta">adam@portfolio ~ profile</p>
-            <dl className="console__body mono">
-              {about.console.map(([k, v]) => (
-                <div key={k} className="console__line"><dt>{k}</dt><dd>{v}</dd></div>
-              ))}
-            </dl>
-          </div>
-          <dl className="stats">
-            {about.stats.map((s) => (
-              <div key={s.label} className="stat surface-graphene">
-                <dt className="meta">{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
       </div>
 
-      <h3 className="sub-heading">Core skills</h3>
-      <div className="skill-grid">
-        {skills.map((s, i) => (
-          <article key={s.title} className="skill surface-graphene">
-            <h4>{s.title}<span className="mono meta">0{i + 1}</span></h4>
-            <ul className="points">
-              {s.items.map((it) => <li key={it}>{it}</li>)}
-            </ul>
+      <CharacterStage active={active} />
+
+      <h3 className="sub-heading">More about me</h3>
+      <div className="more-grid">
+        {about.more.map((m) => (
+          <article key={m.title} className="more">
+            <h4>{m.title}</h4>
+            <p className="muted">{m.text}</p>
           </article>
         ))}
       </div>
 
+      <h3 className="sub-heading">Core skills</h3>
+      <dl className="stacklist">
+        {skills.map((s, i) => (
+          <div key={s.title} className="stacklist__row">
+            <dt><span className="mono">0{i + 1}</span>{s.title}</dt>
+            <dd>
+              <ul>
+                {s.items.map((it) => <li key={it}>{it}</li>)}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
       <h3 className="sub-heading">Education and recognition</h3>
-      <div className="edu-grid">
-        <article className="edu surface-chalk">
-          <h4>{education.degree}</h4>
-          <p className="muted">{education.school}</p>
-          <p className="meta mono">{education.dates}</p>
-          <p>{education.details}</p>
-          <p className="strong">{education.highlight}</p>
-        </article>
-        <article className="edu surface-chalk">
-          <h4>Awards and honors</h4>
-          <ul className="points">
-            {recognition.awards.map((a) => <li key={a}>{a}</li>)}
-          </ul>
-          <h4 className="edu__sub">Certifications</h4>
-          <ul className="points">
-            {recognition.certifications.map((c) => <li key={c}>{c}</li>)}
-          </ul>
-        </article>
+      <div className="journey">
+        {recognition.timeline.map((y) => (
+          <section key={y.year} className="journey__year" aria-label={y.year}>
+            <h4 className="journey__num">{y.year}</h4>
+            <ol className="journey__list">
+              {y.items.map((it) => (
+                <li key={it.title} className="journey__item">
+                  <span className="journey__tag mono">{it.tag}</span>
+                  <span className="journey__title">{it.title}</span>
+                  {'detail' in it && <span className="meta">{it.detail}</span>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
+
+      <h3 className="sub-heading">Certifications</h3>
+      <ol className="certs">
+        {recognition.certifications.map((c) => {
+          const [issuer, name] = c.split(': ');
+          return (
+            <li key={c}>
+              <span className="certs__by mono">{issuer}</span>
+              <span>{name}</span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

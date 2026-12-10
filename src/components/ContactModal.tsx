@@ -88,7 +88,7 @@ export function ContactModal({ open, onClose }: { open: boolean; onClose: () => 
               <p className="eyebrow">Terminal</p>
               <h2 id="cf-title">Contact</h2>
             </div>
-            <button className="icon-btn icon-btn--dark" type="button" onClick={() => form.ref.current?.close()} aria-label="Close contact form" data-tip="Close">
+            <button className="icon-btn icon-btn--dark" type="button" onClick={() => form.ref.current?.close()} aria-label="Close contact form" data-tip="Close contact form">
               <span aria-hidden="true">×</span>
             </button>
           </div>
