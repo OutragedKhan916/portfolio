@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 export type Size = { w: number; h: number };
 
 /**
- * Keeps a canvas sized to its CSS box at the device pixel ratio (max 2)
+ * Keeps a  canvas sized to its CSS box at the device pixel ratio (max 2)
  * and reports size changes. Returns the canvas ref.
  */
 export function useCanvasSize(onResize: (ctx: CanvasRenderingContext2D, size: Size) => void) {
