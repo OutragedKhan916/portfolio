@@ -4,9 +4,9 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { CHALK } from '../lib/colors';
 
-const SIZE = 200;      // CSS px
+const SIZE = 300;      // CSS px
 const PIXEL = 3;       // dot size and snap grid, for the dithered look
-const COUNT = 1100;
+const COUNT = 1700;
 
 type P = { x: number; y: number; z: number };
 
@@ -46,7 +46,7 @@ export function HiddenOrb() {
     const ctx = c.getContext('2d'); if (!ctx) return;
     ctx.clearRect(0, 0, SIZE, SIZE);
     const a = angle.current, ca = Math.cos(a), sa = Math.sin(a);
-    const tilt = 0.35, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const tilt = 0.35 + Math.sin(a * 0.7) * 0.06, ct = Math.cos(tilt), st = Math.sin(tilt);
     const R = SIZE * 0.36, mid = SIZE / 2;
     for (const p of pts.current) {
       const x1 = p.x * ca + p.z * sa;                 // spin around Y
@@ -69,7 +69,10 @@ export function HiddenOrb() {
     c.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
     pts.current = buildBlob();
     render();
-    return () => cancelAnimationFrame(raf.current);
+    start(); // always visible and spinning
+    return () => {
+      spinning.current = false; cancelAnimationFrame(raf.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -80,7 +83,7 @@ export function HiddenOrb() {
     let last = performance.now();
     const loop = (now: number) => {
       if (!spinning.current) return;
-      angle.current += (now - last) * 0.0009;
+      angle.current += (now - last) * 0.0012;
       last = now;
       render();
       raf.current = requestAnimationFrame(loop);
@@ -94,14 +97,7 @@ export function HiddenOrb() {
     el.style.setProperty('--mx', `${e.clientX - r.left}px`);
     el.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
-  const stop = () => {
-    // Let the fade-out finish before the loop stops.
-    over.current = false;
-    window.setTimeout(() => {
-      if (over.current) return;
-      spinning.current = false; cancelAnimationFrame(raf.current);
-    }, 160);
-  };
+  const stop = () => { over.current = false; }; // keeps spinning
 
   return (
     <div

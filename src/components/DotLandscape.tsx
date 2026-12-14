@@ -28,9 +28,8 @@ function draw(ctx: CanvasRenderingContext2D, { w, h }: Size, t: number) {
     ctx.fillStyle = `rgba(${CHALK},${(0.12 + depth * 0.7).toFixed(3)})`;
     const offset = (r % 2) * spacing * 0.5;
     for (let x = -spacing + offset; x < w + spacing; x += spacing) {
-      ctx.beginPath();
-      ctx.arc(x, y0 - terrain(x, r, t) * amp, size, 0, Math.PI * 2);
-      ctx.fill();
+      const q = Math.max(2, Math.round(size * 2)); // square pixels on a 2px grid
+      ctx.fillRect(Math.round(x / 2) * 2, Math.round((y0 - terrain(x, r, t) * amp) / 2) * 2, q, q);
     }
   }
 }

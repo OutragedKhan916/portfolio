@@ -14,13 +14,14 @@ function alreadySeen() {
  * Layer-0 onboarding: a particle-built form over a monochrome grid and dotted landscape,
  * plus a short connection message. Native <dialog> gives focus trap, Esc to close and focus restore.
  */
-export function Layer0Modal({ onContact }: { onContact: () => void }) {
+export function Layer0Modal(_props: { onContact?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const dlg = ref.current;
-    if (!dlg || alreadySeen() || dlg.open) return;
+    // TESTING: always show on load. Restore `alreadySeen()` to show once per session.
+    if (!dlg || dlg.open) return;
     dlg.showModal();
     setOpen(true);
   }, []);
@@ -44,13 +45,11 @@ export function Layer0Modal({ onContact }: { onContact: () => void }) {
         {open && <ParticleForm />}
         <p className="l0__status"><span className="dot" aria-hidden="true" />Connected</p>
       </div>
-      <div className="l0__copy surface-chalk">
-        <p className="eyebrow">Layer 0</p>
-        <h2 id="l0-title">Connection established.</h2>
+      <div className="l0__copy">
+        <h2 id="l0-title">Connected to the core.</h2>
         <p id="l0-body">You’re now linked to my portfolio. Look around, and say hello when you’re ready.</p>
         <div className="actions">
           <button className="btn btn--primary" type="button" autoFocus onClick={close}>Enter portfolio</button>
-          <button className="btn btn--ghost" type="button" onClick={() => { close(); onContact(); }}>Say hello</button>
         </div>
       </div>
     </dialog>

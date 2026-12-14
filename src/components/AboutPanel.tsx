@@ -4,8 +4,15 @@ import { site } from '../data/site';
 import type { PanelId } from './panels';
 import { CharacterStage } from './CharacterStage';
 
+const ROW = 3;
+
 export function AboutPanel({ go, active }: { go: (id: PanelId) => void; active: boolean }) {
   const { about, skills, recognition } = site;
+  // Flatten the years into one ordered list, then cut it into rows of three. Rows read left→right, then right→left, and so on.
+  const entries = recognition.timeline.flatMap((y) =>
+    y.items.map((it, i) => ({ key: `${y.year}-${it.title}`, year: y.year, first: i === 0, tag: it.tag, title: it.title, detail: 'detail' in it ? (it.detail as string) : '' })),
+  );
+  const timelineRows = Array.from({ length: Math.ceil(entries.length / ROW) }, (_, r) => entries.slice(r * ROW, r * ROW + ROW));
   return (
     <div className="container">
       <h2 className="section-heading">03 / About, skills and education</h2>
@@ -20,16 +27,6 @@ export function AboutPanel({ go, active }: { go: (id: PanelId) => void; active: 
       </div>
 
       <CharacterStage active={active} />
-
-      <h3 className="sub-heading">More about me</h3>
-      <div className="more-grid">
-        {about.more.map((m) => (
-          <article key={m.title} className="more">
-            <h4>{m.title}</h4>
-            <p className="muted">{m.text}</p>
-          </article>
-        ))}
-      </div>
 
       <h3 className="sub-heading">Core skills</h3>
       <dl className="stacklist">
@@ -46,22 +43,22 @@ export function AboutPanel({ go, active }: { go: (id: PanelId) => void; active: 
       </dl>
 
       <h3 className="sub-heading">Education and recognition</h3>
-      <div className="journey">
-        {recognition.timeline.map((y) => (
-          <section key={y.year} className="journey__year" aria-label={y.year}>
-            <h4 className="journey__num">{y.year}</h4>
-            <ol className="journey__list">
-              {y.items.map((it) => (
-                <li key={it.title} className="journey__item">
-                  <span className="journey__tag mono">{it.tag}</span>
-                  <span className="journey__title">{it.title}</span>
-                  {'detail' in it && <span className="meta">{it.detail}</span>}
+      <ol className="tl" aria-label="Education and recognition timeline">
+        {timelineRows.map((row, r) => (
+          <li key={r} className={r % 2 ? 'tl__row tl__row--back' : 'tl__row'}>
+            <ol className="tl__items">
+              {row.map((it) => (
+                <li key={it.key} className={it.first ? 'tl__item tl__item--first' : 'tl__item'}>
+                  {it.first && <span className="tl__year" aria-label={it.year}>{it.year}</span>}
+                  <span className="tl__tag mono">{it.tag}</span>
+                  <span className="tl__title">{it.title}</span>
+                  {it.detail && <span className="meta">{it.detail}</span>}
                 </li>
               ))}
             </ol>
-          </section>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <h3 className="sub-heading">Certifications</h3>
       <ol className="certs">
