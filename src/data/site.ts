@@ -86,20 +86,39 @@ export const site = {
       tier: 'main',
       kind: 'Web app · TypeScript',
       status: 'Live',
-      title: 'uni-max',
+      title: 'uni-organizer',
       subtitle: 'Student dashboard for the whole semester',
-      description: 'A dashboard that keeps to-dos, homework, courses, grades and GPA in one place, with Google Calendar support. It is a static React app, and everything you enter is saved in your own browser, so nothing is sent to a server.',
+      description: 'A dashboard that keeps to-dos, homework, courses, grades and GPA in one place. It is a React app with account sign-in: each person\u2019s data is private to their account in Supabase and available on any device.',
       points: [
         'Tasks: Due dates, course tags, search, filters and CSV export.',
-        'Grades: Weighted per course, with current, best-case and worst-case results.',
-        'GPA: Semester and overall gauges with an editable grading scale.',
-        'Calendar: Due dates alongside your Google Calendar events.',
+        'Syllabus import: Reads a PDF or Word syllabus in the browser, and you check the details before saving.',
+        'Grades: Weighted per course, with current, best-case and worst-case results, plus GPA gauges.',
+        'Calendar: Sends dated tasks, class times and office hours to Google Calendar.',
         'Anywhere: Light and dark mode, usable on phones.',
       ],
-      stack: ['React', 'TypeScript', 'React Router', 'esbuild', 'Google Calendar API'],
+      stack: ['React', 'TypeScript', 'Supabase', 'React Router', 'esbuild', 'Google Calendar API'],
       links: [
-        { label: 'Open live site', href: 'https://outragedkhan916.github.io/uni-max/' },
-        { label: 'View on GitHub', href: `${gh}/uni-max` },
+        { label: 'Open live site', href: 'https://outragedkhan916.github.io/uni-organizer/' },
+        { label: 'View on GitHub', href: `${gh}/uni-organizer` },
+      ],
+    },
+    {
+      tier: 'main',
+      kind: 'Browser arcade · IoT Club',
+      status: 'Live',
+      title: 'IoT Arcade',
+      subtitle: 'Browser games with an ESP32 controller',
+      description: 'A browser arcade built for the IoT Club, with three games, a main menu and leaderboards. Play with a keyboard, mouse, touch, PS controller or an ESP32 joystick and gyro.',
+      points: [
+        'Quickdraw: A reaction duel where the lowest average wins.',
+        'Capy Hop: Hop a capybara between the reeds.',
+        'Nova Squadron: A twin-stick space shooter with boss waves.',
+        'Hardware: The ESP32 connects to the browser over Web Bluetooth.',
+      ],
+      stack: ['JavaScript', 'HTML', 'CSS', 'ESP32', 'Web Bluetooth'],
+      links: [
+        { label: 'Open live site', href: 'https://iotclubaus.github.io/iot-arcade/' },
+        { label: 'View on GitHub', href: 'https://github.com/IotClubAUS/iot-arcade' },
       ],
     },
     {
@@ -308,7 +327,7 @@ export const site = {
     more: [
       {
         title: 'What I do',
-        text: 'I build full-stack web apps, embedded systems and security tools. My main projects are a live degree-tracking portal for CS and CE students, a full-stack e-commerce platform and uni-max, a student dashboard. I’ve also built an autonomous rescue drone and an AI system that flags misinformation.',
+        text: 'I build full-stack web apps, embedded systems and security tools. My main projects are a live degree-tracking portal for CS and CE students, a full-stack e-commerce platform and uni-organizer, a student dashboard. I’ve also built an autonomous rescue drone and an AI system that flags misinformation.',
       },
       {
         title: 'Right now',
