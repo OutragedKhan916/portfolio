@@ -36,6 +36,7 @@ function Typed({ text, onTick }: { text: string; onTick: () => void }) {
 
 /** "Ask Adam" terminal: suggested commands plus a free-text prompt. Answers are built from site data. */
 export function TwinDock() {
+  const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [value, setValue] = useState('');
   const [log, setLog] = useState<Exchange[]>([]);
@@ -65,7 +66,8 @@ export function TwinDock() {
       if (e.key !== '/' || t.closest('input, textarea, dialog')) return;
       if (document.querySelector('dialog[open]')) return;
       e.preventDefault();
-      input.current?.focus();
+      setOpen(true);
+      requestAnimationFrame(() => input.current?.focus());
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -74,11 +76,16 @@ export function TwinDock() {
   const last = log[log.length - 1];
 
   return (
-    <section className="dock term" aria-label="Ask Adam">
-      <header className="term__bar">
-        <span className="term__title">adam@portfolio — zsh</span>
-        <span className="term__hint">press <kbd>/</kbd> to focus</span>
-      </header>
+    <section className={`dock term${open ? ' is-open' : ''}`} aria-label="Ask Adam">
+      <button
+        type="button" className="term__bar" aria-expanded={open} aria-controls={`${id}-panel`}
+        onClick={() => { const next = !open; setOpen(next); if (next) requestAnimationFrame(() => input.current?.focus()); }}
+      >
+        <span className="term__title"><span className="term__caret" aria-hidden="true">{open ? '▾' : '▸'}</span> {open ? 'adam@portfolio — zsh' : 'Ask Adam anything'}</span>
+        <span className="term__hint">{open ? 'minimize' : <>press <kbd>/</kbd> to open</>}</span>
+      </button>
+
+      <div id={`${id}-panel`} hidden={!open}>
 
       {log.length > 0 && (
         <div className="term__body" ref={body} aria-live="off">
@@ -113,6 +120,7 @@ export function TwinDock() {
         />
         <button className="term__run" type="submit">Run <kbd>↵</kbd></button>
       </form>
+      </div>
     </section>
   );
 }
