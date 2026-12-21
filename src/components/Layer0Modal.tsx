@@ -12,7 +12,8 @@ function alreadySeen() {
 
 /**
  * Layer-0 onboarding: a particle-built form over a monochrome grid and dotted landscape,
- * plus a short connection message. Native <dialog> gives focus trap, Esc to close and focus restore.
+ * plus a short connection message. Native <dialog> gives focus trap and focus restore. It can only be
+ * dismissed with the "Enter portfolio" button, so nothing behind it (tabs, scrolling, links) can change page first.
  */
 export function Layer0Modal(_props: { onContact?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -34,7 +35,8 @@ export function Layer0Modal(_props: { onContact?: () => void }) {
       className="l0"
       aria-labelledby="l0-title"
       aria-describedby="l0-body"
-      onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+      // Locked until "Enter portfolio" is pressed: Esc and clicks on the backdrop do nothing.
+      onCancel={(e) => e.preventDefault()}
       onClose={() => {
         setOpen(false);
         try { sessionStorage.setItem(KEY, '1'); } catch { /* storage unavailable */ }

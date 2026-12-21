@@ -24,6 +24,7 @@ export function ProjectsPanel() {
             <h3 className="flag__title">{p.title}</h3>
             {p.subtitle && <p className="flag__sub">{p.subtitle}</p>}
             <p className="flag__desc">{p.description}</p>
+            {p.usage && <p className="usage mono"><span aria-hidden="true">▲</span> {p.usage}</p>}
             {p.points && (
               <ul className="flag__features">
                 {p.points.map((pt) => {
@@ -78,6 +79,7 @@ export function ProjectsPanel() {
                 </h4>
                 {p.subtitle && <p className="prow__sub">{p.subtitle}</p>}
                 <p className="prow__desc">{p.description}</p>
+                {p.usage && <p className="usage mono"><span aria-hidden="true">▲</span> {p.usage}</p>}
                 <p className="prow__stack mono">{p.stack.join(' · ')}</p>
               </div>
               <div className="prow__meta">

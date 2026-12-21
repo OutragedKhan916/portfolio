@@ -13,6 +13,8 @@ export type Project = {
   title: string;
   subtitle?: string;
   description: string;
+  /** Real-world reach, shown as a highlighted line. */
+  usage?: string;
   points?: string[];
   stack: string[];
   links?: Link[];
@@ -61,6 +63,7 @@ export const site = {
       title: 'Department Advising Portal',
       subtitle: 'Degree tracking for CS and CE students',
       description: 'A live portal for American University of Sharjah CS and CE students that tracks degree progress and auto-fills courses from a transcript.',
+      usage: '3,000+ sign-ins and sessions from AUS students',
       points: [
         'Degree tracking: Shows each student\u2019s progress in one place.',
         'Transcript auto-fill: Fills in courses from a transcript.',
@@ -109,6 +112,7 @@ export const site = {
       title: 'IoT Arcade',
       subtitle: 'Browser games with an ESP32 controller',
       description: 'A browser arcade built for the IoT Club, with three games, a main menu and leaderboards. Play with a keyboard, mouse, touch, PS controller or an ESP32 joystick and gyro.',
+      usage: '300+ plays at in-person IoT Club events',
       points: [
         'Quickdraw: A reaction duel where the lowest average wins.',
         'Capy Hop: Hop a capybara between the reeds.',
@@ -175,6 +179,7 @@ export const site = {
       title: 'Operation: Packet Hunt',
       subtitle: 'A Wireshark and Nmap mission game',
       description: 'An interactive game made for the Society of Cybersecurity. An intruder is loose on the school network, and players use Wireshark and Nmap to track them down across four missions and a boss fight, finishing with a rank.',
+      usage: 'Played by 150+ students in Society of Cybersecurity workshops',
       points: [
         'Players pick an agent codename and pledge to only test systems they own or have permission to test.',
         'Four missions, one boss fight and a rank at the end.',
@@ -194,6 +199,7 @@ export const site = {
       title: 'Retake the Mainframe',
       subtitle: 'Hack the AI SOC',
       description: 'A puzzle game with a story: a rogue AI has infiltrated the systems, and winning each game takes a piece of it back. Every game you solve gives you a code, and entering it opens the next one.',
+      usage: 'Played by 150+ students in Society of Cybersecurity workshops',
       points: [
         'A chain of mini-games, each unlocked by the code from the last.',
         'Built around a security operations centre (SOC) theme.',
@@ -231,6 +237,7 @@ export const site = {
       title: 'sumo',
       subtitle: 'Autonomous sumo robot kit',
       description: 'A complete kit for building and programming an autonomous sumo robot, for workshops, students and competitions. It senses the opponent with infrared, avoids the ring edge, and drives on a modular 3D-printed chassis.',
+      usage: 'Qualified for the quarter-finals in competition',
       points: [
         'Three infrared obstacle sensors (10 to 80 cm) detect the opponent.',
         'Two edge sensors keep the robot inside the dohyo.',
@@ -322,7 +329,6 @@ export const site = {
     headline: 'Computer engineering student building secure software, embedded systems and AI-driven tools.',
     body: [
       'I’m Adam Serhan, a second-year Computer Engineering student at the American University of Sharjah with a 3.70 CGPA. My work spans full-stack development, embedded systems and cybersecurity.',
-      'I work as an IT Department student worker and Computer Systems lab assistant, and I founded the campus IoT Club.',
     ],
     more: [
       {
@@ -397,6 +403,14 @@ export const site = {
     dates: 'Aug 2025 — May 2029',
     details: 'CGPA 3.70 / 4.00',
     highlight: 'Dean’s List (2026)',
+    rows: [
+      {
+        dates: 'Aug 2025 — May 2029',
+        title: 'B.S. Computer Engineering',
+        school: 'American University of Sharjah',
+        text: 'CGPA 3.70 / 4.00 · Dean’s List (2026) · Alpha Lambda Delta Honor Society. I spend most of my time on embedded systems, full-stack tools and cybersecurity.',
+      },
+    ],
   },
 
   recognition: {
@@ -419,6 +433,24 @@ export const site = {
           { tag: 'Hackathon', title: 'Odoo Hackathon ’26' },
           { tag: 'Competition', title: 'Innovatex ’26', detail: 'AUS' },
         ],
+      },
+    ],
+    /** Three columns on the Experience page. */
+    cards: [
+      {
+        tag: '2025 · Competitions',
+        title: 'Science & engineering fairs',
+        text: '1st Place at the Beijing International Youth Science Creation Competition (2025) and Top 30 at the Dubai Science & Engineering Fair (2025).',
+      },
+      {
+        tag: '2026 · Hackathons',
+        title: 'Challenges & hackathons',
+        text: 'Top 5 in The Bounty Challenge (GDGoC at UoBD), plus Odoo Hackathon ’26 and Innovatex ’26 at AUS.',
+      },
+      {
+        tag: '2025 — 2026 · Honors',
+        title: 'Academic honors',
+        text: 'Dean’s List (2026) with a 3.70 CGPA, and membership of the Alpha Lambda Delta Honor Society (2025).',
       },
     ],
     awards: [

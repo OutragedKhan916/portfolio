@@ -32,9 +32,11 @@ export function Portfolio() {
   // Deep link: /#projects opens that panel.
   useEffect(() => {
     const read = () => { const h = window.location.hash.slice(1); if (isPanel(h)) setActive(h); };
+    // The first read (a /#projects deep link) is fine. Later hash changes wait until the welcome popup is dismissed.
+    const onHash = () => { if (!document.querySelector('dialog.l0[open]')) read(); };
     read();
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   // Move focus into the new panel so keyboard and screen-reader users land in it.
@@ -93,19 +95,25 @@ export function Portfolio() {
 
     // One scroll gesture = wheel events less than 150ms apart. A gesture only counts if it STARTED at the
     // panel edge, so scrolling down to the end and carrying on in the same flick stays on this page.
+    // A short pause at the edge is required first, so reaching the end of a page never flips it straight away.
+    const EDGE_PAUSE = 450;
     let lastWheel = 0;
     let gestureOk = false;
+    let edgeSince = 0;
+    let edgeDir = 0;
     const onWheel = (e: WheelEvent) => {
       if (document.querySelector('dialog[open]')) return;
       const now = performance.now();
       const dir = Math.sign(e.deltaY);
+      if (dir && atEdge(dir)) { if (edgeDir !== dir || !edgeSince) { edgeDir = dir; edgeSince = now; } }
+      else { edgeSince = 0; edgeDir = 0; }
       const newGesture = now - lastWheel > 150 || Math.sign(acc) !== dir;
       lastWheel = now;
       if (!dir) return;
-      if (newGesture) { acc = 0; gestureOk = atEdge(dir) && !insideScroller(e.target); }
+      if (newGesture) { acc = 0; gestureOk = atEdge(dir) && !insideScroller(e.target) && now - edgeSince > EDGE_PAUSE; }
       if (!gestureOk || now < lockUntil) return;
       acc += e.deltaY;
-      if (Math.abs(acc) > 90) step(dir);
+      if (Math.abs(acc) > 160) step(dir);
     };
 
     let y0 = 0;

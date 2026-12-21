@@ -1,6 +1,8 @@
 'use client';
 
 import { site } from '../data/site';
+import { ExternalLink } from './ExternalLink';
+import { PANELS } from './panels';
 import type { PanelId } from './panels';
 import { CharacterStage } from './CharacterStage';
 
@@ -72,6 +74,37 @@ export function AboutPanel({ go, active }: { go: (id: PanelId) => void; active: 
           );
         })}
       </ol>
+
+      <footer className="foot">
+        <p className="foot__status mono">Open to internships · {site.school.includes('Sharjah') ? 'Sharjah, UAE' : site.school}</p>
+        <p className="foot__name" aria-label={site.name}>
+          <span className="foot__solid">{site.name.split(' ')[0].toUpperCase()}</span>{' '}
+          <span className="foot__outline" aria-hidden="true">{site.name.split(' ').slice(1).join(' ').toUpperCase()}</span>
+        </p>
+        <div className="foot__cols">
+          <div>
+            <h3 className="foot__h mono">Email</h3>
+            <a className="btn btn--primary" href={`mailto:${site.links.email}`}>Get in touch <span aria-hidden="true">↗</span></a>
+            <p className="muted foot__mail">{site.links.email}</p>
+          </div>
+          <nav aria-label="Sections">
+            <h3 className="foot__h mono">Sections</h3>
+            <ul>
+              {PANELS.map((x) => (
+                <li key={x.id}><a href={`#${x.id}`} onClick={(e) => { e.preventDefault(); go(x.id); }}>{x.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <h3 className="foot__h mono">Elsewhere</h3>
+            <ul>
+              <li><ExternalLink href={site.links.resume}>Download CV <span aria-hidden="true">↗</span></ExternalLink></li>
+              <li><ExternalLink href={site.links.github}>GitHub <span aria-hidden="true">↗</span></ExternalLink></li>
+              <li><ExternalLink href={site.links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></ExternalLink></li>
+            </ul>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

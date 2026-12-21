@@ -9,7 +9,8 @@ import { GojoFigure } from './GojoFigure';
  * Optional: put a model you are licensed to use in public/models/ and set NEXT_PUBLIC_GOJO_GLB=/models/gojo.glb
  * (for example in .env.local). It then replaces the built-in model. Unset, no request is made.
  */
-const GLB_URL = process.env.NEXT_PUBLIC_GOJO_GLB;
+// Drop an exported model at public/gojo.glb to replace the built-in figure; a missing file falls back to the built-in one.
+const GLB_URL = process.env.NEXT_PUBLIC_GOJO_GLB ?? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/gojo.glb`;
 
 type Props = { yaw: number };   // degrees; 0 faces the camera, 90 faces screen-right
 
@@ -19,7 +20,7 @@ type Rig = {
 };
 
 /**
- * Real-time 3D character. Built from primitives (toon-shaded capsules, spheres and cones: spiky white hair,
+ * Real-time 3D character. Built from primitives (smooth-shaded capsules, spheres and cones: spiky white hair,
  * black blindfold, dark high-collar uniform), so it needs no external asset. It only renders while it is
  * still turning toward `yaw`, so it costs nothing when idle.
  */
@@ -41,25 +42,27 @@ export function GojoModel({ yaw }: Props) {
         const THREE = await import('three');
         if (dead) return;
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        // Render at least 2x and up to 3x, so edges stay smooth on standard and high-DPI screens alike.
+        renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 2), 3));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
         renderer.setClearColor(0x000000, 0);
         renderer.domElement.className = 'gojo3d__canvas';
         el.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-        camera.position.set(0, 3.2, 17);
-        camera.lookAt(0, 3.1, 0);
+        camera.position.set(0, 3.4, 13.5);
+        camera.lookAt(0, 3.55, 0);
 
-        // Toon shading: three flat tones.
-        const ramp = new THREE.DataTexture(new Uint8Array([70, 70, 70, 255, 160, 160, 160, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
-        ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
-        const toon = (c: number) => new THREE.MeshToonMaterial({ color: c, gradientMap: ramp });
-        const skin = toon(0xf1dccb), suit = toon(0x3a3f4a), hair = toon(0xf6f6fa), black = toon(0x0a0a0c), sole = toon(0xe9e6df);
+        // Smooth physically based shading (no stepped tones), so surfaces read as soft gradients rather than flat blocks.
+        const mat = (c: number, rough = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.02 });
+        const skin = mat(0xf1dccb, 0.55), suit = mat(0x3a3f4a, 0.7), hair = mat(0xf6f6fa, 0.5), black = mat(0x0a0a0c, 0.4), sole = mat(0xe9e6df, 0.8);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-        const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 8, 8); scene.add(key);
-        const rim = new THREE.DirectionalLight(0xbfd4ff, 2.4); rim.position.set(-6, 5, -7); scene.add(rim);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x8892a6, 1.0));
+        const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(4, 8, 8); scene.add(key);
+        const rim = new THREE.DirectionalLight(0xbfd4ff, 2.0); rim.position.set(-6, 5, -7); scene.add(rim);
 
         const pivot = new THREE.Group();
         scene.add(pivot);
@@ -86,34 +89,34 @@ export function GojoModel({ yaw }: Props) {
         if (!usedGlb) {
           // Legs and shoes
           for (const s of [-1, 1]) {
-            add(new THREE.CapsuleGeometry(0.3, 2.0, 6, 14), suit, s * 0.34, 1.45, 0);
+            add(new THREE.CapsuleGeometry(0.3, 2.0, 16, 40), suit, s * 0.34, 1.45, 0);
             const shoe = add(new THREE.BoxGeometry(0.62, 0.3, 1.05), sole, s * 0.34, 0.15, 0.2);
             shoe.scale.set(1, 1, 1);
           }
           // Torso, belt, high collar
-          const torso = add(new THREE.CylinderGeometry(0.78, 0.62, 2.1, 20), suit, 0, 3.45, 0); torso.scale.z = 0.62;
-          add(new THREE.CylinderGeometry(0.64, 0.64, 0.12, 20), black, 0, 2.5, 0).scale.z = 0.64;
+          const torso = add(new THREE.CylinderGeometry(0.78, 0.62, 2.1, 64), suit, 0, 3.45, 0); torso.scale.z = 0.62;
+          add(new THREE.CylinderGeometry(0.64, 0.64, 0.12, 64), black, 0, 2.5, 0).scale.z = 0.64;
           for (const s of [-1, 1]) {
             const c = add(new THREE.BoxGeometry(0.34, 0.78, 0.7), suit, s * 0.34, 4.7, 0); c.rotation.z = s * -0.12;
           }
-          add(new THREE.CylinderGeometry(0.26, 0.3, 0.4, 14), skin, 0, 4.7, 0);
+          add(new THREE.CylinderGeometry(0.26, 0.3, 0.4, 40), skin, 0, 4.7, 0);
           // Arms and hands
           for (const s of [-1, 1]) {
-            const arm = add(new THREE.CapsuleGeometry(0.22, 1.7, 6, 12), suit, s * 1.0, 3.4, 0); arm.rotation.z = s * 0.1;
-            add(new THREE.SphereGeometry(0.24, 14, 12), skin, s * 1.2, 2.25, 0.02);
+            const arm = add(new THREE.CapsuleGeometry(0.22, 1.7, 16, 36), suit, s * 1.0, 3.4, 0); arm.rotation.z = s * 0.1;
+            add(new THREE.SphereGeometry(0.24, 32, 24), skin, s * 1.2, 2.25, 0.02);
           }
           // Head, blindfold, face
-          const headMesh = add(new THREE.SphereGeometry(0.56, 28, 22), skin, 0, 5.4, 0); headMesh.scale.y = 1.12;
-          add(new THREE.CylinderGeometry(0.585, 0.585, 0.27, 28), black, 0, 5.44, 0);
+          const headMesh = add(new THREE.SphereGeometry(0.56, 64, 48), skin, 0, 5.4, 0); headMesh.scale.y = 1.12;
+          add(new THREE.CylinderGeometry(0.585, 0.585, 0.27, 64), black, 0, 5.44, 0);
           add(new THREE.BoxGeometry(0.2, 0.04, 0.04), black, 0, 5.08, 0.53);   // mouth
-          add(new THREE.ConeGeometry(0.07, 0.2, 8), skin, 0, 5.28, 0.57).rotation.x = Math.PI / 2; // nose
+          add(new THREE.ConeGeometry(0.07, 0.2, 24), skin, 0, 5.28, 0.57).rotation.x = Math.PI / 2; // nose
           // Hair: a cap plus spikes. Spike directions are fixed so every load looks the same.
-          const cap = add(new THREE.SphereGeometry(0.6, 26, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, 0, 5.46, -0.03);
+          const cap = add(new THREE.SphereGeometry(0.6, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, 0, 5.46, -0.03);
           cap.scale.y = 1.08;
           const up = new THREE.Vector3(0, 1, 0);
           const spike = (dx: number, dy: number, dz: number, len: number, r: number) => {
             const dir = new THREE.Vector3(dx, dy, dz).normalize();
-            const cone = new THREE.Mesh(new THREE.ConeGeometry(r, len, 10), hair);
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(r, len, 28), hair);
             cone.position.copy(dir.clone().multiplyScalar(0.58)).add(new THREE.Vector3(0, 5.46, -0.03));
             cone.position.addScaledVector(dir, len / 2 - 0.08);
             cone.quaternion.setFromUnitVectors(up, dir);
