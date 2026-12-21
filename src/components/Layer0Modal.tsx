@@ -15,7 +15,7 @@ function alreadySeen() {
  * plus a short connection message. Native <dialog> gives focus trap and focus restore. It can only be
  * dismissed with the "Enter portfolio" button, so nothing behind it (tabs, scrolling, links) can change page first.
  */
-export function Layer0Modal(_props: { onContact?: () => void }) {
+export function Layer0Modal({ onEnter }: { onContact?: () => void; onEnter?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -23,8 +23,7 @@ export function Layer0Modal(_props: { onContact?: () => void }) {
     const dlg = ref.current;
     // TESTING: always show on load. Restore `alreadySeen()` to show once per session.
     if (!dlg || dlg.open) return;
-    dlg.showModal();
-    setOpen(true);
+    try { dlg.showModal(); setOpen(true); } catch { onEnter?.(); }   // never leave the page locked if the popup can't open
   }, []);
 
   const close = () => ref.current?.close();
@@ -39,6 +38,7 @@ export function Layer0Modal(_props: { onContact?: () => void }) {
       onCancel={(e) => e.preventDefault()}
       onClose={() => {
         setOpen(false);
+        onEnter?.();
         try { sessionStorage.setItem(KEY, '1'); } catch { /* storage unavailable */ }
       }}
     >
